@@ -44,4 +44,20 @@ export function formatFull(iso: string) {
   });
 }
 
+/** "5m ago", "3h ago", "2d ago" */
+export function timeAgo(iso: string) {
+  const diff = Date.now() - new Date(iso).getTime();
+  if (diff < MIN) return "just now";
+  if (diff < HOUR) return Math.floor(diff / MIN) + "m ago";
+  if (diff < DAY) return Math.floor(diff / HOUR) + "h ago";
+  return Math.floor(diff / DAY) + "d ago";
+}
+
+/** Turn an ISO time into the "YYYY-MM-DDTHH:mm" text a datetime-local box expects (local time). */
+export function toLocalInput(iso: string) {
+  const d = new Date(iso);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 export const TIME = { MIN, HOUR, DAY };

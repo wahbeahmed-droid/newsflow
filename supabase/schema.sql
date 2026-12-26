@@ -55,9 +55,12 @@ create table feed_items (
   title text not null,
   url text not null unique,
   raw_text text,
+  published_at timestamptz,
   fetched_at timestamptz not null default now(),
   status feed_item_status not null default 'new'
 );
+
+create index feed_items_status_pub_idx on feed_items (status, published_at desc);
 
 -- Keep a story's last_updated_at fresh and reopen it automatically when a
 -- new development is added.

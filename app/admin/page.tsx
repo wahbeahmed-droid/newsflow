@@ -8,32 +8,11 @@ import {
   CATEGORIES,
   type Story,
   type Development,
+  type FeedItem,
 } from "@/lib/supabase";
-
-const box: React.CSSProperties = {
-  background: "#fff",
-  border: "1px solid #ddd",
-  borderRadius: 8,
-  padding: 16,
-};
-const input: React.CSSProperties = {
-  width: "100%",
-  padding: 8,
-  marginBottom: 8,
-  boxSizing: "border-box",
-  border: "1px solid #ccc",
-  borderRadius: 6,
-  font: "inherit",
-};
-const btn: React.CSSProperties = {
-  padding: "8px 14px",
-  border: "1px solid #333",
-  background: "#1a1a1a",
-  color: "#fff",
-  borderRadius: 6,
-  cursor: "pointer",
-};
-const btnLight: React.CSSProperties = { ...btn, background: "#fff", color: "#1a1a1a" };
+import { toLocalInput } from "@/lib/time";
+import FeedColumn from "@/components/admin/FeedColumn";
+import { box, input, btn, btnLight } from "@/components/admin/styles";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -76,6 +55,11 @@ function Panel() {
   const [breaking, setBreaking] = useState(false);
   const [confidence, setConfidence] = useState<Development["confidence"]>("developing");
 
+  // The feed item currently loaded into the Edit column (null if you typed everything by hand).
+  const [feedItem, setFeedItem] = useState<FeedItem | null>(null);
+  // Bumped after publishing so the Feed column reloads and the used item disappears.
+  const [feedReload, setFeedReload] = useState(0);
+
   const load = useCallback(async () => {
     const [s, d] = await Promise.all([
       supabase.from("stories").select("*").order("last_updated_at", { ascending: false }),
@@ -88,6 +72,25 @@ function Panel() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Copy a feed item into the Edit column's form.
+  function pickFeedItem(item: FeedItem) {
+    setFeedItem(item);
+    setTitle(item.title);
+    setSummary((item.raw_text ?? "").slice(0, 280));
+    setSourceName(item.feed_sources?.name ?? "");
+    setSourceUrl(item.url);
+    setOccurredAt(toLocalInput(item.published_at ?? item.fetched_at));
+    setBreaking(false);
+    setConfidence("developing");
+    setMessage("Loaded from feed. Check it, choose a story, then publish.");
+  }
+
+  function clearForm() {
+    setFeedItem(null);
+    setTitle(""); setSummary(""); setSourceUrl(""); setSourceName("");
+    setBreaking(false); setOccurredAt("");
+  }
 
   async function createStory(e: React.FormEvent) {
     e.preventDefault();
@@ -119,7 +122,11 @@ function Panel() {
       occurred_at: occurredAt ? new Date(occurredAt).toISOString() : new Date().toISOString(),
     });
     if (error) return setMessage("Error: " + error.message);
-    setTitle(""); setSummary(""); setSourceUrl(""); setBreaking(false); setOccurredAt("");
+    if (feedItem) {
+      await supabase.from("feed_items").update({ status: "used" }).eq("id", feedItem.id);
+      setFeedReload((n) => n + 1);
+    }
+    clearForm();
     setMessage("Published.");
     load();
   }
@@ -149,12 +156,7 @@ function Panel() {
       {message && <p style={{ ...box, padding: 10 }}>{message}</p>}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, alignItems: "start" }}>
-        <section style={box}>
-          <h2 style={{ marginTop: 0 }}>Feed</h2>
-          <p style={{ color: "#666" }}>
-            RSS and social items land here in step 3. For now, enter developments by hand.
-          </p>
-        </section>
+        <FeedColumn onPick={pickFeedItem} reloadKey={feedReload} />
 
         <section style={box}>
           <h2 style={{ marginTop: 0 }}>Edit</h2>
@@ -172,6 +174,14 @@ function Panel() {
 
           <form onSubmit={publish}>
             <strong>New development</strong>
+            {feedItem && (
+              <div style={{ fontSize: 12, background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 6, padding: 8, margin: "6px 0" }}>
+                From feed: {feedItem.feed_sources?.name ?? "source"}.{" "}
+                <button type="button" onClick={clearForm} style={{ border: 0, background: "none", color: "#1d4ed8", cursor: "pointer", padding: 0, font: "inherit" }}>
+                  Clear
+                </button>
+              </div>
+            )}
             <select style={{ ...input, marginTop: 6 }} value={storyId}
               onChange={(e) => setStoryId(e.target.value)} required>
               <option value="">Select story…</option>

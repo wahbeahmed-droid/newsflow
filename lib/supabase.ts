@@ -31,6 +31,26 @@ export type Development = {
   published_at: string;
 };
 
+export type FeedSource = {
+  id: string;
+  name: string;
+  kind: string;
+  url: string;
+  enabled: boolean;
+};
+
+export type FeedItem = {
+  id: string;
+  source_id: string | null;
+  title: string;
+  url: string;
+  raw_text: string | null;
+  published_at: string | null;
+  fetched_at: string;
+  status: "new" | "used" | "dismissed";
+  feed_sources: { name: string } | null; // filled in when we ask for "*, feed_sources(name)"
+};
+
 export const CATEGORIES = [
   "general",
   "world",
