@@ -58,7 +58,7 @@ To see the result, click **Table Editor** in the sidebar. You should see your ta
 
 ## Part E: Connect the app to the database
 
-1. In Supabase open **Project Settings**, then **API**. Copy the **Project URL** and the **anon public key**.
+1. In Supabase, click the **Connect** button at the top of your project, or open **Project Settings**. Copy the **Project URL** and the **publishable key** (it starts with `sb_publishable_`). Older projects call this the **anon public key**. Either one works. If one gives "Invalid API key", try the other (the legacy tab under Settings, API Keys).
 2. In the project folder, copy `.env.local.example` to a new file named `.env.local`.
 3. Paste your values in:
 
