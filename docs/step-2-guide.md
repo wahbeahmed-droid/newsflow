@@ -1,3 +1,5 @@
+> **Note:** the public page was redesigned in step 3.1 (right-aligned blocks grouped by genre, sounds, ticker). Read `step-3.1-guide.md` for how it works now. This guide still explains the original ideas: SVG, pointer events, localStorage and realtime.
+
 # Step 2 guide: the public flow chart
 
 In step 1 you built the place where news goes in. Step 2 builds the page where people read it: the home page at `/`.

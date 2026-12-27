@@ -44,6 +44,15 @@ export function cleanText(html: string, max = 600): string {
   return plain.length > max ? plain.slice(0, max - 1).trimEnd() + "…" : plain;
 }
 
+/** Feed items older than this are never kept (and are deleted if they are). */
+export const FEED_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/** True if an item is recent enough to keep. Items with no date are given the benefit of the doubt. */
+export function isFresh(publishedAt: string | null, now: number = Date.now()): boolean {
+  if (!publishedAt) return true;
+  return now - new Date(publishedAt).getTime() < FEED_MAX_AGE_MS;
+}
+
 export function isHttpUrl(u: string): boolean {
   try {
     const p = new URL(u).protocol;

@@ -58,11 +58,13 @@ export default function FeedColumn({ onPick, reloadKey }: Props) {
         } else {
           const results = body.results as { name: string; added: number; error?: string }[];
           const added = results.reduce((n, r) => n + r.added, 0);
+          const removed: number = body.removed ?? 0;
           const failed = results.filter((r) => r.error);
           if (results.length === 0) setStatus("No sources yet. Add one under Sources.");
           else
             setStatus(
               `${added} new item${added === 1 ? "" : "s"}.` +
+                (removed ? ` ${removed} older than 24h removed.` : "") +
                 (failed.length ? " Problems: " + failed.map((f) => `${f.name} (${f.error})`).join(", ") : "")
             );
         }
@@ -133,11 +135,11 @@ export default function FeedColumn({ onPick, reloadKey }: Props) {
           {refreshing ? "Checking…" : "Refresh"}
         </button>
       </div>
-      {status && <p style={{ fontSize: 13, color: "#555", margin: "8px 0 0" }}>{status}</p>}
+      {status && <p style={{ fontSize: 13, color: "var(--muted)", margin: "8px 0 0" }}>{status}</p>}
 
       <div style={{ margin: "12px 0 4px" }}>
         <button
-          style={{ border: 0, background: "none", cursor: "pointer", padding: 0, color: "#1d4ed8", font: "inherit", fontSize: 13 }}
+          style={{ border: 0, background: "none", cursor: "pointer", padding: 0, color: "var(--accent)", font: "inherit", fontSize: 13 }}
           onClick={() => setShowSources((v) => !v)}
         >
           {showSources ? "▾" : "▸"} Sources ({sources.length})
@@ -145,7 +147,7 @@ export default function FeedColumn({ onPick, reloadKey }: Props) {
       </div>
 
       {showSources && (
-        <div style={{ border: "1px solid #eee", borderRadius: 6, padding: 10, marginBottom: 10, background: "#fafafa" }}>
+        <div style={{ border: "1px solid var(--border-soft)", borderRadius: 6, padding: 10, marginBottom: 10, background: "var(--panel-2)" }}>
           {sources.map((s) => (
             <div key={s.id} style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 6, fontSize: 13 }}>
               <input type="checkbox" checked={s.enabled} onChange={() => toggleSource(s)} title="Enabled" />
@@ -179,20 +181,20 @@ export default function FeedColumn({ onPick, reloadKey }: Props) {
 
       <div style={{ maxHeight: "70vh", overflowY: "auto" }}>
         {shown.length === 0 && (
-          <p style={{ color: "#777", fontSize: 14 }}>
+          <p style={{ color: "var(--muted)", fontSize: 14 }}>
             {sources.length === 0 ? "Add a source above to start receiving items." : "Nothing new. Try Refresh."}
           </p>
         )}
         {shown.map((i) => (
-          <div key={i.id} style={{ borderTop: "1px solid #eee", padding: "10px 0" }}>
-            <a href={i.url} target="_blank" rel="noreferrer" style={{ fontWeight: 500, color: "#1a1a1a", textDecoration: "none" }}>
+          <div key={i.id} style={{ borderTop: "1px solid var(--border-soft)", padding: "10px 0" }}>
+            <a href={i.url} target="_blank" rel="noreferrer" style={{ fontWeight: 500, color: "var(--text)", textDecoration: "none" }}>
               {i.title}
             </a>
-            <div style={{ fontSize: 12, color: "#777", margin: "2px 0 4px" }}>
+            <div style={{ fontSize: 12, color: "var(--muted)", margin: "2px 0 4px" }}>
               {i.feed_sources?.name ?? "Unknown source"} · {timeAgo(i.published_at ?? i.fetched_at)}
             </div>
             {i.raw_text && (
-              <div style={{ fontSize: 13, color: "#555", marginBottom: 6 }}>
+              <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 6 }}>
                 {i.raw_text.length > 160 ? i.raw_text.slice(0, 159) + "…" : i.raw_text}
               </div>
             )}

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { parseFeed, isSafeFeedUrl } from "@/lib/rss";
+import { parseFeed, isSafeFeedUrl, isFresh, FEED_MAX_AGE_MS } from "@/lib/rss";
 
 // Always run fresh on the server; never cache this route.
 export const dynamic = "force-dynamic";
@@ -60,7 +60,10 @@ export async function POST(req: Request) {
         const xml = await res.text();
         if (xml.length > MAX_BYTES) throw new Error("Feed too large");
 
+        // Skip anything older than 24 hours so it is not added only to be deleted again.
+        const nowIso = new Date().toISOString();
         const entries = parseFeed(xml)
+          .filter((e) => isFresh(e.publishedAt))
           .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))
           .slice(0, PER_FEED);
 
@@ -76,7 +79,7 @@ export async function POST(req: Request) {
               title: e.title,
               url: e.url,
               raw_text: e.text || null,
-              published_at: e.publishedAt,
+              published_at: e.publishedAt ?? nowIso, // undated items count from the moment we first saw them
             })),
             { onConflict: "url", ignoreDuplicates: true }
           )
@@ -91,5 +94,14 @@ export async function POST(req: Request) {
     })
   );
 
-  return NextResponse.json({ results });
+  // 6. Housekeeping: delete feed items older than 24 hours (published_at is the source's own
+  //    time; items from before step 3.1 might have none, so fall back to fetched_at).
+  const cutoff = new Date(Date.now() - FEED_MAX_AGE_MS).toISOString();
+  const { data: removedRows } = await supabase
+    .from("feed_items")
+    .delete()
+    .or(`published_at.lt.${cutoff},and(published_at.is.null,fetched_at.lt.${cutoff})`)
+    .select("id");
+
+  return NextResponse.json({ results, removed: removedRows?.length ?? 0 });
 }

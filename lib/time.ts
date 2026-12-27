@@ -2,37 +2,17 @@ const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 
-// Candidate spacings between labelled ticks on the time axis.
-const STEPS = [
-  5 * MIN, 15 * MIN, 30 * MIN,
-  HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR,
-  DAY, 2 * DAY, 7 * DAY, 30 * DAY,
-];
-
-/**
- * Returns tick timestamps between `from` and `to` (ms).
- * We pick the smallest step that keeps labels at least `minGapPx` apart.
- */
-export function makeTicks(from: number, to: number, msPerPx: number, minGapPx = 90) {
-  const step = STEPS.find((s) => s / msPerPx >= minGapPx) ?? STEPS[STEPS.length - 1];
-  const ticks: number[] = [];
-  const offset = new Date().getTimezoneOffset() * MIN; // so ticks land on local midnight/hours
-  let t = Math.ceil((from - offset) / step) * step + offset;
-  for (; t <= to; t += step) ticks.push(t);
-  return { ticks, step };
-}
-
-export function formatTick(t: number, step: number) {
-  const d = new Date(t);
-  if (step >= DAY) {
-    return d.toLocaleDateString([], { month: "short", day: "numeric" });
-  }
+/** Short time for a block: "3:41 PM" today, "Dec 25 · 3:41 PM" on other days. */
+export function formatBlockTime(iso: string) {
+  const d = new Date(iso);
   const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  // Show the date at midnight so you always know which day you are looking at.
-  if (d.getHours() === 0 && d.getMinutes() === 0) {
-    return d.toLocaleDateString([], { month: "short", day: "numeric" });
-  }
-  return time;
+  const today = new Date();
+  const sameDay =
+    d.getFullYear() === today.getFullYear() &&
+    d.getMonth() === today.getMonth() &&
+    d.getDate() === today.getDate();
+  if (sameDay) return time;
+  return d.toLocaleDateString([], { month: "short", day: "numeric" }) + " · " + time;
 }
 
 export function formatFull(iso: string) {

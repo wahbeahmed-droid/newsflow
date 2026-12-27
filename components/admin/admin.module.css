@@ -1,0 +1,100 @@
+/* The control panel's light and dark colour themes.
+   Everything in the panel reads its colours from these variables, so switching
+   theme just means changing which set of values is active. */
+.admin {
+  --bg: #fafaf8;
+  --panel: #ffffff;
+  --panel-2: #f5f5f2;
+  --border: #dddddd;
+  --border-strong: #c4c4c4;
+  --border-soft: #eeeeee;
+  --text: #1a1a1a;
+  --muted: #666666;
+  --accent: #1d4ed8;
+  --danger: #b00020;
+  --info-bg: #eff6ff;
+  --info-border: #bfdbfe;
+  --input-bg: #ffffff;
+  --btn-bg: #1a1a1a;
+  --btn-text: #ffffff;
+  --highlight: #fff7d6;
+
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+.admin[data-theme="dark"] {
+  --bg: #0f1218;
+  --panel: #181c24;
+  --panel-2: #1e232d;
+  --border: #2b3240;
+  --border-strong: #3a4354;
+  --border-soft: #232a36;
+  --text: #e6e9ef;
+  --muted: #9aa4b5;
+  --accent: #7db4ff;
+  --danger: #ff7a8e;
+  --info-bg: #14233d;
+  --info-border: #27456f;
+  --input-bg: #11151c;
+  --btn-bg: #e6e9ef;
+  --btn-text: #0f1218;
+  --highlight: #3a3314;
+
+  color-scheme: dark;
+}
+
+.admin a { color: var(--accent); }
+.admin input::placeholder,
+.admin textarea::placeholder { color: var(--muted); }
+
+/* The on/off switch for dark mode */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+}
+.track {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--border-strong);
+  transition: background 0.2s;
+}
+.trackOn { background: var(--accent); }
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.trackOn .knob { transform: translateX(16px); }
+
+.header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.spacer { flex: 1; }
+.nameBtn {
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.nameBtn:hover { background: var(--panel-2); }
+.editing { background: var(--highlight); border-radius: 6px; padding: 4px 6px; margin-left: -6px; }

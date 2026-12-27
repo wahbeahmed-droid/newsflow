@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseFeed, cleanText, isSafeFeedUrl } from "../lib/rss";
+import { parseFeed, cleanText, isSafeFeedUrl, isFresh } from "../lib/rss";
 
 const RSS = `<?xml version="1.0"?>
 <rss version="2.0"><channel><title>Demo</title>
@@ -89,4 +89,15 @@ test("isSafeFeedUrl blocks local and private addresses", () => {
   ]) {
     assert.equal(isSafeFeedUrl(bad), false, bad);
   }
+});
+
+test("isFresh keeps items under 24 hours old and drops older ones", () => {
+  const now = Date.parse("2026-12-10T12:00:00Z");
+  const ago = (h: number) => new Date(now - h * 3600_000).toISOString();
+  assert.equal(isFresh(ago(1), now), true);
+  assert.equal(isFresh(ago(23.9), now), true);
+  assert.equal(isFresh(ago(24.1), now), false);
+  assert.equal(isFresh(ago(72), now), false);
+  assert.equal(isFresh(ago(-2), now), true); // a slightly future date (clock differences) is fine
+  assert.equal(isFresh(null, now), true); // no date: keep
 });
