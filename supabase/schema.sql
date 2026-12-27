@@ -29,10 +29,11 @@ create table developments (
   source_url text not null,
   category text not null default 'general',
   is_breaking boolean not null default false,
-  confidence confidence_level not null default 'developing',
+  confidence confidence_level not null default 'unverified',
   verification_note text,
   anchor_script text,
   anchor_audio_url text,
+  announce boolean not null default false,
   published_at timestamptz not null default now()
 );
 
@@ -98,4 +99,19 @@ create policy "admin all feed_items" on feed_items for all
   to authenticated using (true) with check (true);
 
 -- Realtime for the public chart and the stream renderer.
-alter publication supabase_realtime add table stories, developments;
+-- Genres (step 3.2): each story points at one by name, and each has a colour.
+create table genres (
+  id bigint generated always as identity primary key,
+  name text not null,
+  color text not null default '#cbd5e1',
+  created_at timestamptz not null default now()
+);
+create unique index genres_name_lower_idx on genres (lower(name));
+insert into genres (name, color) values
+  ('general',  '#cbd5e1'), ('world', '#fbbf24'), ('politics', '#f472b6'), ('business', '#34d399'),
+  ('tech', '#a78bfa'), ('science', '#2dd4bf'), ('sports', '#fb923c'), ('culture', '#e879f9');
+alter table genres enable row level security;
+create policy "public read genres" on genres for select using (true);
+create policy "admin write genres" on genres for all to authenticated using (true) with check (true);
+
+alter publication supabase_realtime add table stories, developments, genres;

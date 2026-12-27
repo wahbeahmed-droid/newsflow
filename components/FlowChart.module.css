@@ -238,3 +238,5 @@
   .blob, .sheen, .fresh, .liveDot, .soundPulse, .tickerTrack { animation: none; }
   .banner, .bannerLeaving { animation: none; }
 }
+
+.voice { max-width: 230px; }

@@ -25,8 +25,8 @@ export type Development = {
   source_name: string;
   source_url: string;
   category: string;
-  is_breaking: boolean;
-  confidence: "confirmed" | "developing" | "unverified";
+  confidence: "confirmed" | "unverified";
+  announce: boolean; // true = show the red banner and read the headline aloud when published
   verification_note: string | null;
   published_at: string;
 };
@@ -51,16 +51,11 @@ export type FeedItem = {
   feed_sources: { name: string } | null; // filled in when we ask for "*, feed_sources(name)"
 };
 
-export const CATEGORIES = [
-  "general",
-  "world",
-  "politics",
-  "business",
-  "tech",
-  "science",
-  "sports",
-  "culture",
-];
+export type Genre = {
+  id: number;
+  name: string;
+  color: string;
+};
 
 export function slugify(s: string) {
   return (

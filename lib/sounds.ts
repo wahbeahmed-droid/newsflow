@@ -3,8 +3,9 @@
 
 let ctx: AudioContext | null = null;
 let out: AudioNode | null = null;
+let analyser: AnalyserNode | null = null;
 
-function getContext(): AudioContext | null {
+export function getContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
   if (!ctx) {
     const AC =
@@ -15,9 +16,33 @@ function getContext(): AudioContext | null {
     // A compressor keeps several overlapping tones from getting harshly loud.
     const comp = ctx.createDynamicsCompressor();
     comp.connect(ctx.destination);
+    // A silent listener on the output, used only to measure loudness while testing.
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    comp.connect(analyser);
     out = comp;
   }
   return ctx;
+}
+
+/** The audio context and the shared output every sound should connect to. */
+export function getAudio(): { ctx: AudioContext; out: AudioNode } | null {
+  const c = getContext();
+  return c && out ? { ctx: c, out } : null;
+}
+
+/** Current loudness (0 to 1) of everything being played. Used for testing. */
+export function getOutputLevel(): { rms: number; peak: number } {
+  if (!analyser) return { rms: 0, peak: 0 };
+  const buf = new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(buf);
+  let sum = 0;
+  let peak = 0;
+  for (const v of buf) {
+    sum += v * v;
+    peak = Math.max(peak, Math.abs(v));
+  }
+  return { rms: Math.sqrt(sum / buf.length), peak };
 }
 
 /**
